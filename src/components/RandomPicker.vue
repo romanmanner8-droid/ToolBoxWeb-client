@@ -92,10 +92,10 @@
         <div class="picking-actions">
           <a-space>
             <a-button 
-              type="primary" 
+              :type="isPicking ? 'outline' : 'primary'"
+              :status="isPicking ? 'warning' : 'default'"
               size="large"
               @click="startPicking"
-              :loading="isPicking"
               :disabled="names.length < 2 && !isPicking"
               class="pick-btn"
             >
