@@ -43,10 +43,15 @@ const usernameInitial = computed(() => {
   return props.username ? props.username.charAt(0).toUpperCase() : 'U'
 })
 
-function handleLogout() {
+async function handleLogout() {
   userStore.logout()
   Message.success('已退出登录')
-  router.push('/login')
+  try {
+    await router.replace('/login')
+  } catch (e) {
+    console.log('路由跳转异常，强制刷新:', e)
+    window.location.href = '/login'
+  }
 }
 </script>
 
