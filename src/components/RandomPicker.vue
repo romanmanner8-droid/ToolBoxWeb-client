@@ -90,24 +90,29 @@
         </div>
         
         <div class="picking-actions">
-          <a-button 
-            type="primary" 
-            size="large"
-            @click="startPicking"
-            :loading="isPicking"
-            :disabled="names.length < 2"
-            class="pick-btn"
-          >
-            <template v-if="isPicking">
-              <span>点名中...</span>
-            </template>
-            <template v-else>
-              <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M5 3L19 12L5 21V3Z" fill="currentColor"/>
-              </svg>
-              <span>开始点名</span>
-            </template>
-          </a-button>
+          <a-space>
+            <a-button 
+              type="primary" 
+              size="large"
+              @click="startPicking"
+              :loading="isPicking"
+              :disabled="names.length < 2 && !isPicking"
+              class="pick-btn"
+            >
+              <template v-if="isPicking">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/>
+                </svg>
+                <span>停止点名</span>
+              </template>
+              <template v-else>
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M5 3L19 12L5 21V3Z" fill="currentColor"/>
+                </svg>
+                <span>开始点名</span>
+              </template>
+            </a-button>
+          </a-space>
         </div>
         
         <div class="history-section" v-if="history.length > 0">
@@ -177,7 +182,7 @@ function startPicking() {
       const randomIndex = Math.floor(Math.random() * names.value.length)
       highlightedIndex.value = randomIndex
       displayName.value = names.value[randomIndex]
-    }, 50)
+    }, 150)
     
     autoStopTimer.value = window.setTimeout(() => {
       stopPicking()
@@ -579,19 +584,19 @@ onUnmounted(() => {
 
 .history-list {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  max-height: 120px;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 200px;
   overflow-y: auto;
 }
 
 .history-item {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 8px;
   background: white;
-  padding: 6px 12px;
-  border-radius: 20px;
+  padding: 10px 14px;
+  border-radius: 8px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
 }
 
