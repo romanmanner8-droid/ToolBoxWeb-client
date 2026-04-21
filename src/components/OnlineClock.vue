@@ -91,7 +91,7 @@
           <div class="date-full">{{ fullDate }}</div>
           <div class="date-weekday">{{ weekday }}</div>
         </div>
-        <div class="date-picker-container" v-if="showDatePicker">
+        <div class="date-picker-container" v-if="showDatePicker" @click.stop>
           <a-date-picker
             v-model="selectedDate"
             @change="onDateChange"
@@ -301,7 +301,11 @@ const allTimezones = [
   { name: '墨尔本', city: '澳大利亚', offset: 11 }
 ]
 
-const selectedTimezone = ref({ name: '北京', city: '中国', offset: 8 })
+const selectedTimezoneName = ref('北京')
+
+const selectedTimezone = computed(() => {
+  return allTimezones.find(tz => tz.name === selectedTimezoneName.value) || allTimezones[1]
+})
 
 const activeTimezones = computed(() => {
   return allTimezones.filter(tz => selectedTimezones.value.includes(tz.name))
@@ -402,7 +406,7 @@ let blinkTimer: number | null = null
 
 function getHourNumberStyle(num: number) {
   const angle = (num * 30 - 90) * (Math.PI / 180)
-  const radius = 88
+  const radius = 110
   const x = 50 + radius * Math.cos(angle) / 2
   const y = 50 + radius * Math.sin(angle) / 2
   return {
@@ -444,7 +448,7 @@ function getTimezoneDate(offset: number): string {
 }
 
 function selectTimezone(tz: { name: string; city: string; offset: number }) {
-  selectedTimezone.value = tz
+  selectedTimezoneName.value = tz.name
   Message.info(`已切换到 ${tz.name} 时间`)
 }
 
@@ -453,10 +457,10 @@ function saveTimezones() {
     Message.warning('至少选择一个时区')
     return
   }
-  if (!selectedTimezones.value.includes(selectedTimezone.value.name)) {
+  if (!selectedTimezones.value.includes(selectedTimezoneName.value)) {
     const firstTz = allTimezones.find(tz => selectedTimezones.value.includes(tz.name))
     if (firstTz) {
-      selectedTimezone.value = firstTz
+      selectedTimezoneName.value = firstTz.name
     }
   }
   showTimezoneSelector.value = false
@@ -665,6 +669,8 @@ onUnmounted(() => {
   font-size: 18px;
   font-weight: 600;
   color: #1e293b;
+  z-index: 10;
+  pointer-events: none;
 }
 
 .tick-mark {
