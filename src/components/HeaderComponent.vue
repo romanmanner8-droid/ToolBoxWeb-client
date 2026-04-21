@@ -62,6 +62,11 @@ async function handleLogout() {
   height: 64px;
   line-height: 64px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
 }
 
 .header-content {

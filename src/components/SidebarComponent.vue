@@ -161,6 +161,27 @@ function selectFunction(key: string) {
   border-right: 1px solid #e5e7eb;
   height: calc(100vh - 64px);
   overflow-y: auto;
+  position: fixed;
+  top: 64px;
+  left: 0;
+  z-index: 999;
+}
+
+.sider::-webkit-scrollbar {
+  width: 6px;
+}
+
+.sider::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sider::-webkit-scrollbar-thumb {
+  background: #e2e8f0;
+  border-radius: 3px;
+}
+
+.sider::-webkit-scrollbar-thumb:hover {
+  background: #cbd5e1;
 }
 
 .sidebar-content {

@@ -60,11 +60,13 @@
               <div class="time-value">{{ displayMinutes }}</div>
               <div class="time-label">分</div>
             </div>
-            <span class="time-separator" :class="{ 'blink': showSeparator }">:</span>
-            <div class="time-block">
-              <div class="time-value">{{ displaySeconds }}</div>
-              <div class="time-label">秒</div>
-            </div>
+            <template v-if="showSeconds">
+              <span class="time-separator" :class="{ 'blink': showSeparator }">:</span>
+              <div class="time-block">
+                <div class="time-value">{{ displaySeconds }}</div>
+                <div class="time-label">秒</div>
+              </div>
+            </template>
           </div>
           <div class="digital-ampm" v-if="!use24Hour">{{ ampm }}</div>
         </div>
@@ -555,10 +557,9 @@ onUnmounted(() => {
 
 .digital-ampm {
   position: absolute;
-  right: 24px;
-  top: 50%;
-  transform: translateY(-50%);
-  font-size: 24px;
+  right: 16px;
+  top: 16px;
+  font-size: 18px;
   font-weight: 600;
   color: #4facfe;
   z-index: 1;
@@ -727,6 +728,18 @@ onUnmounted(() => {
   color: #1e293b;
 }
 
+.theme-classic .digital-clock-wrapper {
+  background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+}
+
+.theme-classic .digital-clock-wrapper .time-value {
+  color: #1e293b;
+}
+
+.theme-classic .digital-clock-wrapper .time-separator {
+  color: #4facfe;
+}
+
 .theme-dark .analog-clock {
   background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
 }
@@ -751,6 +764,14 @@ onUnmounted(() => {
   background: linear-gradient(to top, #e2e8f0, #94a3b8);
 }
 
+.theme-dark .digital-clock-wrapper {
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+}
+
+.theme-dark .digital-clock-wrapper .time-value {
+  color: #f8fafc;
+}
+
 .theme-gradient .analog-clock {
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
 }
@@ -773,6 +794,26 @@ onUnmounted(() => {
 
 .theme-gradient .minute-hand {
   background: linear-gradient(to top, #f0f4ff, #c7d2fe);
+}
+
+.theme-gradient .digital-clock-wrapper {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.theme-gradient .digital-clock-wrapper .time-value {
+  color: #ffffff;
+}
+
+.theme-gradient .digital-clock-wrapper .time-separator {
+  color: #e0e7ff;
+}
+
+.theme-gradient .digital-clock-wrapper .time-label {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.theme-gradient .digital-clock-wrapper .digital-ampm {
+  color: #e0e7ff;
 }
 
 @media (max-width: 900px) {
