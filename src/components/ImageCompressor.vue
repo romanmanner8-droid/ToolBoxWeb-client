@@ -17,15 +17,22 @@
     </div>
 
     <div class="compressor-layout">
-      <div class="upload-section" :class="{ 'has-image': originalImage }">
-        <a-upload-dragger
-          v-model:file-list="fileList"
-          :custom-request="handleUpload"
-          :show-upload-list="false"
-          :accept="acceptTypes"
-          :multiple="true"
-          @change="handleFileChange"
+      <div class="upload-section" :class="{ 'has-image': originalImage, 'is-dragging': isDragging }">
+        <div 
+          class="upload-area"
+          @click="triggerUpload"
+          @dragover="onDragOver"
+          @dragleave="onDragLeave"
+          @drop="onDrop"
         >
+          <input 
+            type="file" 
+            ref="fileInput"
+            :accept="acceptTypes"
+            @change="onFileChange"
+            style="display: none"
+          />
+          
           <div class="upload-content" v-if="!originalImage">
             <div class="upload-icon">
               <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -36,7 +43,11 @@
             <h3>点击或拖拽图片到此处上传</h3>
             <p class="upload-hint">支持 JPG、PNG、WebP、GIF 等常见格式</p>
             <p class="upload-size">单张图片最大支持 20MB</p>
+            <a-button type="primary" class="upload-btn">
+              选择文件
+            </a-button>
           </div>
+          
           <div class="preview-content" v-else>
             <div class="image-wrapper">
               <img :src="originalImage" alt="Original" class="preview-image" />
@@ -46,14 +57,14 @@
                 <span class="info-dimensions">{{ originalWidth }} × {{ originalHeight }}</span>
               </div>
             </div>
-            <a-button class="change-btn" type="text" @click="clearImages">
+            <a-button class="change-btn" type="text" @click.stop="clearImages">
               <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
               </svg>
               重新上传
             </a-button>
           </div>
-        </a-upload-dragger>
+        </div>
       </div>
 
       <div class="settings-section" v-if="originalImage">
@@ -88,6 +99,18 @@
             <div class="slider-hint">
               <span>低质量（小体积）</span>
               <span>高质量（大体积）</span>
+            </div>
+            <div class="quality-presets">
+              <span class="preset-label">快速选择：</span>
+              <a-tag
+                v-for="preset in qualityPresets"
+                :key="preset.value"
+                class="preset-tag"
+                @click="quality = preset.value"
+                :class="{ 'active': quality === preset.value }"
+              >
+                {{ preset.label }}
+              </a-tag>
             </div>
           </div>
 
@@ -148,7 +171,43 @@
                 :marks="scaleMarks"
               />
               <div class="scale-info">
-                新尺寸：{{ Math.round(originalWidth * scalePercent / 100) }} × {{ Math.round(originalHeight * scalePercent / 100) }}
+                <span>新尺寸：{{ Math.round(originalWidth * scalePercent / 100) }} × {{ Math.round(originalHeight * scalePercent / 100) }}</span>
+              </div>
+              <div class="scale-presets">
+                <span class="preset-label">快速选择：</span>
+                <a-tag
+                  v-for="preset in scalePresets"
+                  :key="preset.value"
+                  class="preset-tag"
+                  @click="scalePercent = preset.value"
+                  :class="{ 'active': scalePercent === preset.value }"
+                >
+                  {{ preset.label }}
+                </a-tag>
+              </div>
+            </div>
+          </div>
+
+          <div class="preview-info" v-if="originalImage">
+            <div class="preview-info-item">
+              <span class="preview-info-label">当前设置</span>
+            </div>
+            <div class="preview-info-content">
+              <div class="preview-info-row">
+                <span>格式：</span>
+                <span class="highlight">{{ getFormatLabel(outputFormat) }}</span>
+              </div>
+              <div class="preview-info-row">
+                <span>质量：</span>
+                <span class="highlight">{{ quality }}%</span>
+              </div>
+              <div class="preview-info-row">
+                <span>尺寸：</span>
+                <span class="highlight">{{ getExpectedDimensions() }}</span>
+              </div>
+              <div class="preview-info-row">
+                <span>预估大小：</span>
+                <span class="highlight highlight-warning">{{ getEstimatedSize() }}</span>
               </div>
             </div>
           </div>
@@ -242,9 +301,10 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import { Message, UploadFile } from '@arco-design/web-vue'
+import { Message } from '@arco-design/web-vue'
 
-const fileList = ref<UploadFile[]>([])
+const fileInput = ref<HTMLInputElement | null>(null)
+const isDragging = ref(false)
 const originalImage = ref<string>('')
 const compressedImage = ref<string>('')
 const originalSize = ref<number>(0)
@@ -271,12 +331,26 @@ const qualityMarks = {
   100: '100%'
 }
 
+const qualityPresets = [
+  { label: '低', value: 30 },
+  { label: '中', value: 60 },
+  { label: '高', value: 80 },
+  { label: '极高', value: 95 }
+]
+
 const scaleMarks = {
   25: '25%',
   50: '50%',
   75: '75%',
   100: '100%'
 }
+
+const scalePresets = [
+  { label: '25%', value: 25 },
+  { label: '50%', value: 50 },
+  { label: '75%', value: 75 },
+  { label: '100%', value: 100 }
+]
 
 const sizePresets = [
   { name: '头像', width: 200, height: 200 },
@@ -314,16 +388,45 @@ function applySizePreset(preset: { name: string; width: number; height: number }
   enableSizeLimit.value = true
 }
 
-function handleUpload() {
-  return new Promise<void>((resolve) => {
-    resolve()
-  })
+function triggerUpload() {
+  if (fileInput.value) {
+    fileInput.value.click()
+  }
 }
 
-function handleFileChange(fileList: { file: UploadFile; fileList: UploadFile[] }) {
-  const file = fileList.file
-  if (file.originFile) {
-    loadImage(file.originFile)
+function onDragOver(e: DragEvent) {
+  e.preventDefault()
+  e.stopPropagation()
+  isDragging.value = true
+}
+
+function onDragLeave(e: DragEvent) {
+  e.preventDefault()
+  e.stopPropagation()
+  isDragging.value = false
+}
+
+function onDrop(e: DragEvent) {
+  e.preventDefault()
+  e.stopPropagation()
+  isDragging.value = false
+  
+  const files = e.dataTransfer?.files
+  if (files && files.length > 0) {
+    const file = files[0]
+    if (file.type.startsWith('image/')) {
+      loadImage(file)
+    } else {
+      Message.error('请上传图片文件')
+    }
+  }
+}
+
+function onFileChange(e: Event) {
+  const input = e.target as HTMLInputElement
+  const files = input.files
+  if (files && files.length > 0) {
+    loadImage(files[0])
   }
 }
 
@@ -361,6 +464,59 @@ function loadImage(file: File) {
     Message.error('文件读取失败')
   }
   reader.readAsDataURL(file)
+}
+
+function getExpectedDimensions(): string {
+  let width = originalWidth.value
+  let height = originalHeight.value
+
+  if (enableScalePercent.value && scalePercent.value !== 100) {
+    width = Math.round(originalWidth.value * scalePercent.value / 100)
+    height = Math.round(originalHeight.value * scalePercent.value / 100)
+  }
+
+  if (enableSizeLimit.value) {
+    if (maxWidth.value && width > maxWidth.value) {
+      const ratio = maxWidth.value / width
+      width = maxWidth.value
+      height = Math.round(height * ratio)
+    }
+    if (maxHeight.value && height > maxHeight.value) {
+      const ratio = maxHeight.value / height
+      height = maxHeight.value
+      width = Math.round(width * ratio)
+    }
+  }
+
+  return `${width} × ${height}`
+}
+
+function getEstimatedSize(): string {
+  const qualityRatio = quality.value / 100
+  let scaleRatio = 1
+
+  if (enableScalePercent.value) {
+    scaleRatio = scalePercent.value / 100
+  }
+
+  if (enableSizeLimit.value) {
+    let width = originalWidth.value
+    let height = originalHeight.value
+    if (maxWidth.value && width > maxWidth.value) {
+      const ratio = maxWidth.value / width
+      width = maxWidth.value
+      height = Math.round(height * ratio)
+    }
+    if (maxHeight.value && height > maxHeight.value) {
+      const ratio = maxHeight.value / height
+      height = maxHeight.value
+      width = Math.round(width * ratio)
+    }
+    scaleRatio = (width * height) / (originalWidth.value * originalHeight.value)
+  }
+
+  const estimated = Math.round(originalSize.value * qualityRatio * Math.sqrt(scaleRatio))
+  return `约 ${formatSize(estimated)}（仅供参考）`
 }
 
 function compressImage() {
@@ -426,7 +582,11 @@ function compressImage() {
       compressedImage.value = compressedDataUrl
       compressedSize.value = sizeBytes
 
-      Message.success(`压缩完成，节省了 ${formatSize(originalSize.value - compressedSize.value)}`)
+      if (compressedSize.value < originalSize.value) {
+        Message.success(`压缩完成，节省了 ${formatSize(originalSize.value - compressedSize.value)}`)
+      } else {
+        Message.warning('压缩后大小未减小，建议尝试降低质量或尺寸')
+      }
     } catch (error) {
       Message.error('压缩失败，请尝试其他格式')
     } finally {
@@ -475,12 +635,16 @@ function clearImages() {
   originalWidth.value = 0
   originalHeight.value = 0
   originalType.value = ''
-  fileList.value = []
   enableSizeLimit.value = false
   enableScalePercent.value = false
   scalePercent.value = 100
+  quality.value = 80
   maxWidth.value = undefined
   maxHeight.value = undefined
+  outputFormat.value = 'original'
+  if (fileInput.value) {
+    fileInput.value.value = ''
+  }
 }
 </script>
 
@@ -539,7 +703,7 @@ function clearImages() {
   flex: 1;
 }
 
-.upload-section :deep(.arco-upload-dragger) {
+.upload-area {
   border-radius: 16px;
   border: 2px dashed #e2e8f0;
   transition: all 0.3s ease;
@@ -548,14 +712,23 @@ function clearImages() {
   align-items: center;
   justify-content: center;
   background: #f8fafc;
+  cursor: pointer;
+  position: relative;
 }
 
-.upload-section :deep(.arco-upload-dragger:hover) {
+.upload-area:hover {
   border-color: #4facfe;
   background: #f0f9ff;
 }
 
-.upload-section.has-image :deep(.arco-upload-dragger) {
+.upload-section.is-dragging .upload-area {
+  border-color: #4facfe;
+  border-style: solid;
+  background: rgba(79, 172, 254, 0.1);
+  box-shadow: 0 0 20px rgba(79, 172, 254, 0.3);
+}
+
+.upload-section.has-image .upload-area {
   border-style: solid;
   border-color: #e2e8f0;
   background: white;
@@ -564,11 +737,6 @@ function clearImages() {
 .upload-content {
   text-align: center;
   padding: 40px;
-  pointer-events: none;
-}
-
-.upload-content > * {
-  pointer-events: none;
 }
 
 .upload-icon {
@@ -604,9 +772,16 @@ function clearImages() {
 }
 
 .upload-size {
-  margin: 0;
+  margin: 0 0 20px 0;
   font-size: 13px;
   color: #94a3b8;
+}
+
+.upload-btn {
+  height: 44px;
+  font-size: 15px;
+  font-weight: 500;
+  padding: 0 32px;
 }
 
 .preview-content {
@@ -661,6 +836,7 @@ function clearImages() {
   display: flex;
   align-items: center;
   gap: 4px;
+  z-index: 10;
 }
 
 .change-btn:hover {
@@ -698,7 +874,7 @@ function clearImages() {
 }
 
 .setting-item:last-of-type {
-  margin-bottom: 0;
+  margin-bottom: 16px;
 }
 
 .setting-header {
@@ -728,6 +904,38 @@ function clearImages() {
   color: #94a3b8;
 }
 
+.quality-presets,
+.scale-presets,
+.size-presets {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.preset-label {
+  font-size: 13px;
+  color: #64748b;
+}
+
+.preset-tag {
+  cursor: pointer;
+  transition: all 0.2s;
+  user-select: none;
+}
+
+.preset-tag:hover {
+  border-color: #4facfe;
+  color: #4facfe;
+}
+
+.preset-tag.active {
+  background: rgba(79, 172, 254, 0.1);
+  border-color: #4facfe;
+  color: #4facfe;
+}
+
 .size-options,
 .scale-options {
   margin-top: 16px;
@@ -753,40 +961,44 @@ function clearImages() {
   margin-bottom: 6px;
 }
 
-.size-presets {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.preset-label {
-  font-size: 13px;
-  color: #64748b;
-}
-
-.preset-tag {
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.preset-tag:hover {
-  border-color: #4facfe;
-  color: #4facfe;
-}
-
-.preset-tag.active {
-  background: rgba(79, 172, 254, 0.1);
-  border-color: #4facfe;
-  color: #4facfe;
-}
-
 .scale-info {
   margin-top: 12px;
   text-align: center;
   font-size: 14px;
   color: #4facfe;
   font-weight: 500;
+}
+
+.preview-info {
+  margin-bottom: 20px;
+  padding: 16px;
+  background: linear-gradient(135deg, rgba(79, 172, 254, 0.05) 0%, rgba(0, 242, 254, 0.05) 100%);
+  border-radius: 12px;
+  border: 1px solid rgba(79, 172, 254, 0.2);
+}
+
+.preview-info-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #1e293b;
+  margin-bottom: 8px;
+}
+
+.preview-info-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 0;
+  font-size: 13px;
+  color: #64748b;
+}
+
+.highlight {
+  color: #4facfe;
+  font-weight: 500;
+}
+
+.highlight-warning {
+  color: #f59e0b;
 }
 
 .compress-btn {
