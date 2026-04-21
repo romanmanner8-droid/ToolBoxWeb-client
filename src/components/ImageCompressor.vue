@@ -43,9 +43,9 @@
             <h3>点击或拖拽图片到此处上传</h3>
             <p class="upload-hint">支持 JPG、PNG、WebP、GIF 等常见格式</p>
             <p class="upload-size">单张图片最大支持 20MB</p>
-            <a-button type="primary" class="upload-btn" @click.stop="triggerUpload">
+            <span class="upload-btn">
               选择文件
-            </a-button>
+            </span>
           </div>
           
           <div class="preview-content" v-else>
@@ -737,6 +737,8 @@ function clearImages() {
 .upload-content {
   text-align: center;
   padding: 40px;
+  width: 100%;
+  height: 100%;
 }
 
 .upload-icon {
@@ -778,10 +780,22 @@ function clearImages() {
 }
 
 .upload-btn {
+  display: inline-block;
   height: 44px;
+  line-height: 44px;
   font-size: 15px;
   font-weight: 500;
   padding: 0 32px;
+  background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+  color: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 15px rgba(79, 172, 254, 0.3);
+  transition: all 0.2s ease;
+}
+
+.upload-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(79, 172, 254, 0.4);
 }
 
 .preview-content {
