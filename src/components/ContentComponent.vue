@@ -7,6 +7,12 @@
       <template v-else-if="selectedFunction === 'randomPicker'">
         <RandomPicker />
       </template>
+      <template v-else-if="selectedFunction === 'imageCompressor'">
+        <ImageCompressor />
+      </template>
+      <template v-else-if="selectedFunction === 'onlineClock'">
+        <OnlineClock />
+      </template>
       <template v-else>
         <div class="welcome-section">
           <div class="welcome-illustration">
@@ -57,6 +63,31 @@
                 <div class="action-desc">公平随机选择</div>
               </div>
             </div>
+            <div class="action-card" @click="selectFunction('imageCompressor')">
+              <div class="action-icon compressor-icon">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="3" y="3" width="18" height="18" rx="2" stroke="currentColor" stroke-width="2"/>
+                  <circle cx="8.5" cy="8.5" r="2.5" fill="currentColor"/>
+                  <path d="M21 15L17 11L6 21" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <div class="action-info">
+                <div class="action-name">图片压缩</div>
+                <div class="action-desc">智能压缩图片</div>
+              </div>
+            </div>
+            <div class="action-card" @click="selectFunction('onlineClock')">
+              <div class="action-icon clock-icon">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/>
+                  <path d="M12 6V12L16 14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <div class="action-info">
+                <div class="action-name">在线时钟</div>
+                <div class="action-desc">精准时间显示</div>
+              </div>
+            </div>
           </div>
         </div>
       </template>
@@ -67,6 +98,8 @@
 <script setup lang="ts">
 import Countdown from './Countdown.vue'
 import RandomPicker from './RandomPicker.vue'
+import ImageCompressor from './ImageCompressor.vue'
+import OnlineClock from './OnlineClock.vue'
 
 const props = defineProps<{
   selectedFunction: string | null
@@ -166,6 +199,16 @@ function selectFunction(key: string) {
 
 .random-icon {
   background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+  color: white;
+}
+
+.compressor-icon {
+  background: linear-gradient(135deg, #4ade80 0%, #22c55e 100%);
+  color: white;
+}
+
+.clock-icon {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
   color: white;
 }
 

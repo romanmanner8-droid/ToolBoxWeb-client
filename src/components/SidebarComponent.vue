@@ -54,6 +54,15 @@
                 <circle cx="12" cy="13" r="1.5" fill="currentColor"/>
                 <circle cx="15.5" cy="13" r="1.5" fill="currentColor"/>
               </svg>
+              <svg v-else-if="func.key === 'imageCompressor'" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="3" y="3" width="18" height="18" rx="2" stroke="currentColor" stroke-width="2"/>
+                <circle cx="8.5" cy="8.5" r="2.5" fill="currentColor"/>
+                <path d="M21 15L17 11L6 21" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <svg v-else-if="func.key === 'onlineClock'" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/>
+                <path d="M12 6V12L16 14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
             </div>
             <div class="function-info">
               <div class="function-name">{{ func.name }}</div>
@@ -112,6 +121,18 @@ const functions: FunctionItem[] = [
     key: 'randomPicker',
     name: '随机点名工具',
     description: '随机选择，公平公正',
+    category: 'daily'
+  },
+  {
+    key: 'imageCompressor',
+    name: '图片压缩工具',
+    description: '智能压缩，无损体验',
+    category: 'daily'
+  },
+  {
+    key: 'onlineClock',
+    name: '在线时钟',
+    description: '精准计时，简洁优雅',
     category: 'daily'
   }
 ]
