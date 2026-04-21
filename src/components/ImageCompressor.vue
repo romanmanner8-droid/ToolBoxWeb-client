@@ -43,7 +43,7 @@
             <h3>点击或拖拽图片到此处上传</h3>
             <p class="upload-hint">支持 JPG、PNG、WebP、GIF 等常见格式</p>
             <p class="upload-size">单张图片最大支持 20MB</p>
-            <a-button type="primary" class="upload-btn">
+            <a-button type="primary" class="upload-btn" @click.stop="triggerUpload">
               选择文件
             </a-button>
           </div>
