@@ -564,6 +564,11 @@ function clearImages() {
 .upload-content {
   text-align: center;
   padding: 40px;
+  pointer-events: none;
+}
+
+.upload-content > * {
+  pointer-events: none;
 }
 
 .upload-icon {
