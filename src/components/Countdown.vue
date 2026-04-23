@@ -11,6 +11,8 @@
           </div>
           <div class="title-text">
             <span>高考倒计时</span>
+
+            
             <span class="title-subtitle">距离 {{ examDateString }} 年高考还有</span>
           </div>
         </div>
