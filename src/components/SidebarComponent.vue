@@ -63,6 +63,14 @@
                 <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/>
                 <path d="M12 6V12L16 14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
               </svg>
+              <svg v-else-if="func.key === 'bmiCalculator'" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M4 7V4C4 3.44772 4.44772 3 5 3H19C19.5523 3 20 3.44772 20 4V7M4 7V20C4 20.5523 4.44772 21 5 21H19C19.5523 21 20 20.5523 20 20V7M4 7H20" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M12 11V17M9 14H15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <svg v-else-if="func.key === 'whatToEat'" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M18 8h1a4 4 0 010 8h-1" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
             </div>
             <div class="function-info">
               <div class="function-name">{{ func.name }}</div>
@@ -133,6 +141,18 @@ const functions: FunctionItem[] = [
     key: 'onlineClock',
     name: '在线时钟',
     description: '精准计时，简洁优雅',
+    category: 'daily'
+  },
+  {
+    key: 'bmiCalculator',
+    name: 'BMI标准身高体重计算',
+    description: '科学计算，健康管理',
+    category: 'daily'
+  },
+  {
+    key: 'whatToEat',
+    name: '今天吃什么',
+    description: '告别选择困难，随机选菜',
     category: 'daily'
   }
 ]

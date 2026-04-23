@@ -13,6 +13,12 @@
       <template v-else-if="selectedFunction === 'onlineClock'">
         <OnlineClock />
       </template>
+      <template v-else-if="selectedFunction === 'bmiCalculator'">
+        <BMICalculator />
+      </template>
+      <template v-else-if="selectedFunction === 'whatToEat'">
+        <WhatToEat />
+      </template>
       <template v-else>
         <div class="welcome-section">
           <div class="welcome-illustration">
@@ -76,16 +82,28 @@
                 <div class="action-desc">智能压缩图片</div>
               </div>
             </div>
-            <div class="action-card" @click="selectFunction('onlineClock')">
-              <div class="action-icon clock-icon">
+            <div class="action-card" @click="selectFunction('bmiCalculator')">
+              <div class="action-icon bmi-icon">
                 <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/>
-                  <path d="M12 6V12L16 14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M4 7V4C4 3.44772 4.44772 3 5 3H19C19.5523 3 20 3.44772 20 4V7M4 7V20C4 20.5523 4.44772 21 5 21H19C19.5523 21 20 20.5523 20 20V7M4 7H20" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M12 11V17M9 14H15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
               </div>
               <div class="action-info">
-                <div class="action-name">在线时钟</div>
-                <div class="action-desc">精准时间显示</div>
+                <div class="action-name">BMI计算</div>
+                <div class="action-desc">科学健康管理</div>
+              </div>
+            </div>
+            <div class="action-card" @click="selectFunction('whatToEat')">
+              <div class="action-icon food-icon">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M18 8h1a4 4 0 010 8h-1" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <div class="action-info">
+                <div class="action-name">今天吃什么</div>
+                <div class="action-desc">告别选择困难</div>
               </div>
             </div>
           </div>
@@ -100,6 +118,8 @@ import Countdown from './Countdown.vue'
 import RandomPicker from './RandomPicker.vue'
 import ImageCompressor from './ImageCompressor.vue'
 import OnlineClock from './OnlineClock.vue'
+import BMICalculator from './BMICalculator.vue'
+import WhatToEat from './WhatToEat.vue'
 
 const props = defineProps<{
   selectedFunction: string | null
@@ -209,6 +229,16 @@ function selectFunction(key: string) {
 
 .clock-icon {
   background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  color: white;
+}
+
+.bmi-icon {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  color: white;
+}
+
+.food-icon {
+  background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
   color: white;
 }
 
