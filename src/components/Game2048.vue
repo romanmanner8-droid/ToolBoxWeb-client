@@ -79,25 +79,31 @@
               <a-timeline-item label="Step 1" dot-color="#3b82f6">
                 <div class="tip-item">
                   <strong>移动方块</strong>
-                  <p>使用键盘方向键或滑动屏幕移动所有方块</p>
+                  <p>使用键盘方向键（↑↓←→）或在触屏设备上滑动屏幕，所有方块会向同一方向移动。当方块碰到边界或其他方块时停止移动。</p>
                 </div>
               </a-timeline-item>
               <a-timeline-item label="Step 2" dot-color="#10b981">
                 <div class="tip-item">
                   <strong>合并相同数字</strong>
-                  <p>相同数字的方块碰撞时会合并成一个更大的数字</p>
+                  <p>当两个数值相同的方块在移动过程中碰撞时，它们会合并成一个数值翻倍的新方块。例如：2+2=4，4+4=8，以此类推。每次合并都会获得分数，数值越大，分数越多。</p>
                 </div>
               </a-timeline-item>
               <a-timeline-item label="Step 3" dot-color="#f59e0b">
                 <div class="tip-item">
-                  <strong>达到 2048</strong>
-                  <p>合成 2048 即可获胜，继续挑战更高分数</p>
+                  <strong>高分技巧</strong>
+                  <p>尽量保持最大的方块固定在角落（通常是右下角），按照从大到小的顺序排列成蛇形。避免让小方块分散在各个角落，尽量保持棋盘整洁。每一步移动前考虑下一步可能的移动方向。</p>
                 </div>
               </a-timeline-item>
-              <a-timeline-item label="Step 4" dot-color="#ef4444">
+              <a-timeline-item label="Step 4" dot-color="#8b5cf6">
+                <div class="tip-item">
+                  <strong>达到 2048</strong>
+                  <p>成功合成 2048 方块即可获胜！但游戏不会结束，您可以继续挑战更高的数字（4096、8192 等），追求更高的分数记录。</p>
+                </div>
+              </a-timeline-item>
+              <a-timeline-item label="Step 5" dot-color="#ef4444">
                 <div class="tip-item">
                   <strong>游戏结束</strong>
-                  <p>当没有空格子且无法合并时，游戏结束</p>
+                  <p>当棋盘上没有空格子，且相邻的方块都无法合并时，游戏结束。此时您的分数会被记录到历史记录中。点击新游戏按钮开始新的一局。</p>
                 </div>
               </a-timeline-item>
             </a-timeline>
@@ -520,6 +526,10 @@ function addHistoryRecord(won: boolean): void {
 }
 
 function startNewGame(): void {
+  if (score.value > 0 && !gameOver.value) {
+    addHistoryRecord(gameWon.value)
+  }
+
   previousBoard.value = null
   previousScore.value = 0
   canUndo.value = false
