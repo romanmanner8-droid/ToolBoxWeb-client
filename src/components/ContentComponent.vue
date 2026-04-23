@@ -19,6 +19,12 @@
       <template v-else-if="selectedFunction === 'whatToEat'">
         <WhatToEat />
       </template>
+      <template v-else-if="selectedFunction === 'game2048'">
+        <Game2048 />
+      </template>
+      <template v-else-if="selectedFunction === 'ovulationCalculator'">
+        <OvulationCalculator />
+      </template>
       <template v-else>
         <div class="welcome-section">
           <div class="welcome-illustration">
@@ -120,6 +126,8 @@ import ImageCompressor from './ImageCompressor.vue'
 import OnlineClock from './OnlineClock.vue'
 import BMICalculator from './BMICalculator.vue'
 import WhatToEat from './WhatToEat.vue'
+import Game2048 from './Game2048.vue'
+import OvulationCalculator from './OvulationCalculator.vue'
 
 const props = defineProps<{
   selectedFunction: string | null
