@@ -71,6 +71,18 @@
                 <path d="M18 8h1a4 4 0 010 8h-1" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                 <path d="M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
               </svg>
+              <svg v-else-if="func.key === 'game2048'" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="3" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="2"/>
+                <rect x="14" y="3" width="7" height="7" rx="1" stroke="currentColor" stroke-width="2"/>
+                <rect x="3" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="2"/>
+                <rect x="14" y="14" width="7" height="7" rx="1" stroke="currentColor" stroke-width="2"/>
+              </svg>
+              <svg v-else-if="func.key === 'ovulationCalculator'" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="3" y="4" width="18" height="18" rx="2" stroke="currentColor" stroke-width="2"/>
+                <line x1="3" y1="10" x2="21" y2="10" stroke="currentColor" stroke-width="2"/>
+                <path d="M8 2V4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <path d="M16 2V4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
             </div>
             <div class="function-info">
               <div class="function-name">{{ func.name }}</div>
@@ -153,6 +165,18 @@ const functions: FunctionItem[] = [
     key: 'whatToEat',
     name: '今天吃什么',
     description: '告别选择困难，随机选菜',
+    category: 'daily'
+  },
+  {
+    key: 'game2048',
+    name: '2048 小游戏',
+    description: '经典数字益智游戏',
+    category: 'daily'
+  },
+  {
+    key: 'ovulationCalculator',
+    name: '女性安全期计算',
+    description: '科学计算，健康管理',
     category: 'daily'
   }
 ]
