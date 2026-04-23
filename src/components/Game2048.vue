@@ -163,7 +163,7 @@
             v-else
             :columns="historyColumns"
             :data="historyRecords"
-            :pagination="{ pageSize: 5, showSizeChanger: false }
+            :pagination="{ pageSize: 5, showSizeChanger: false }"
             size="small"
           >
             <template #result="{ record }">
