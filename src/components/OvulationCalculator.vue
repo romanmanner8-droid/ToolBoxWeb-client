@@ -623,21 +623,54 @@ function updateNotificationStatus(): void {
 }
 
 function requestNotificationPermission(): void {
-  if ('Notification' in window) {
-    Notification.requestPermission().then(permission => {
-      if (permission === 'granted') {
-        Message.success('通知权限已开启')
-        new Notification('测试通知', {
-          body: '这是一条测试通知，通知功能正常！'
-        })
-      } else {
-        Message.warning('通知权限被拒绝')
-      }
-      updateNotificationStatus()
-    })
-  } else {
-    Message.warning('您的浏览器不支持通知功能')
+  if (!('Notification' in window)) {
+    Message.warning('您的浏览器不支持通知功能，请使用现代浏览器（Chrome、Firefox、Edge等）')
+    return
   }
+
+  const isLocalhost = window.location.hostname === 'localhost' || 
+                     window.location.hostname === '127.0.0.1' ||
+                     window.location.protocol === 'https:'
+  
+  if (!isLocalhost) {
+    Message.warning({
+      content: '浏览器通知功能需要在 HTTPS 环境或本地 localhost 下才能正常工作',
+      duration: 5000
+    })
+  }
+
+  Notification.requestPermission().then(permission => {
+    if (permission === 'granted') {
+      Message.success('通知权限已开启！正在发送测试通知...')
+      setTimeout(() => {
+        try {
+          const notification = new Notification('安全期计算器提醒', {
+            body: subscriptionSettings.value.customMessage || '这是一条测试通知，通知功能正常！',
+            icon: '📅',
+            tag: 'test-notification'
+          })
+          notification.onclick = function() {
+            window.focus()
+            notification.close()
+          }
+        } catch (e) {
+          Message.warning('通知发送失败，请检查浏览器设置')
+          console.error('Notification error:', e)
+        }
+      }, 500)
+    } else if (permission === 'denied') {
+      Message.warning({
+        content: '通知权限已被拒绝。请在浏览器设置中手动开启通知权限，然后刷新页面重试。',
+        duration: 8000
+      })
+    } else {
+      Message.info('您关闭了权限请求，通知功能无法使用')
+    }
+    updateNotificationStatus()
+  }).catch(error => {
+    Message.error('请求通知权限时出错：' + error.message)
+    console.error('Notification permission error:', error)
+  })
 }
 
 onMounted(() => {
@@ -645,6 +678,15 @@ onMounted(() => {
   loadSubscriptionSettings()
   updateNotificationStatus()
 })
+
+watch(
+  () => formData.value.predictMonths,
+  () => {
+    if (calculated.value && formData.value.lastPeriodStart) {
+      calculateCycles()
+    }
+  }
+)
 </script>
 
 <style scoped>
@@ -911,10 +953,56 @@ onMounted(() => {
   line-height: 1.5;
 }
 
+.science-content {
+  padding: 8px 0;
+}
+
+.science-content :deep(.arco-collapse-item) {
+  margin-bottom: 12px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+  background: linear-gradient(135deg, #fafafa 0%, #ffffff 100%);
+}
+
+.science-content :deep(.arco-collapse-item:last-child) {
+  margin-bottom: 0;
+}
+
+.science-content :deep(.arco-collapse-item-header) {
+  padding: 16px 20px;
+  background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+  border-bottom: none;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.science-content :deep(.arco-collapse-item-header:hover) {
+  background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+}
+
+.science-content :deep(.arco-collapse-item-content) {
+  padding: 0;
+  border-top: 1px solid #e2e8f0;
+}
+
+.science-content :deep(.arco-collapse-item-content-box) {
+  padding: 20px;
+  background: #ffffff;
+}
+
 .science-text {
   color: #475569;
   line-height: 1.8;
   font-size: 14px;
+  text-indent: 2em;
+  letter-spacing: 0.5px;
+}
+
+.science-text::first-letter {
+  font-size: 18px;
+  font-weight: 600;
+  color: #3b82f6;
 }
 
 .modal-content {
