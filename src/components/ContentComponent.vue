@@ -25,6 +25,12 @@
       <template v-else-if="selectedFunction === 'ovulationCalculator'">
         <OvulationCalculator />
       </template>
+      <template v-else-if="selectedFunction === 'sm2Encryptor'">
+        <SM2Encryptor />
+      </template>
+      <template v-else-if="selectedFunction === 'sm4Encryptor'">
+        <SM4Encryptor />
+      </template>
       <template v-else>
         <div class="welcome-section">
           <div class="welcome-illustration">
@@ -128,6 +134,8 @@ import BMICalculator from './BMICalculator.vue'
 import WhatToEat from './WhatToEat.vue'
 import Game2048 from './Game2048.vue'
 import OvulationCalculator from './OvulationCalculator.vue'
+import SM2Encryptor from './SM2Encryptor.vue'
+import SM4Encryptor from './SM4Encryptor.vue'
 
 const props = defineProps<{
   selectedFunction: string | null
