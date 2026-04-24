@@ -324,9 +324,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { Message } from '@arco-design/web-vue'
-import smCrypto from 'sm-crypto'
-
-const sm4 = smCrypto.sm4
+import { sm4 } from 'sm-crypto'
 
 const activeTab = ref('encrypt')
 

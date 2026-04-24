@@ -536,9 +536,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { Message } from '@arco-design/web-vue'
-import smCrypto from 'sm-crypto'
-
-const sm2 = smCrypto.sm2
+import { sm2 } from 'sm-crypto'
 
 const activeTab = ref('keypair')
 
@@ -583,9 +581,17 @@ const verifyResult = ref<boolean | null>(null)
 const STORAGE_KEY = 'toolbox_sm2_keypairs'
 
 function loadSavedKeyPairs() {
-  const stored = localStorage.getItem(STORAGE_KEY)
-  if (stored) {
-    savedKeyPairs.value = JSON.parse(stored)
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY)
+    if (stored) {
+      const parsed = JSON.parse(stored)
+      if (Array.isArray(parsed)) {
+        savedKeyPairs.value = parsed
+      }
+    }
+  } catch (error) {
+    console.error('Failed to load saved key pairs:', error)
+    savedKeyPairs.value = []
   }
 }
 
@@ -759,9 +765,22 @@ function doDecrypt() {
   }
   decrypting.value = true
   try {
-    decryptResult.value = sm2.doDecrypt(decryptCiphertext.value, decryptPrivateKey.value, decryptMode.value)
+    const result = sm2.doDecrypt(decryptCiphertext.value, decryptPrivateKey.value, decryptMode.value)
+    
+    if (Array.isArray(result)) {
+      if (result.length === 0) {
+        throw new Error('解密失败：请检查密钥、密文和加密模式是否匹配')
+      }
+      decryptResult.value = String.fromCharCode(...result)
+    } else {
+      if (!result || result === '') {
+        throw new Error('解密失败：请检查密钥、密文和加密模式是否匹配')
+      }
+      decryptResult.value = result
+    }
     Message.success('解密成功')
   } catch (error) {
+    decryptResult.value = ''
     Message.error('解密失败: ' + (error as Error).message)
   } finally {
     decrypting.value = false
