@@ -31,6 +31,16 @@
                 </template>
                 <a-space direction="vertical" :size="16" style="width: 100%">
                   <a-form :model="{}" layout="vertical">
+                    <a-form-item label="自定义随机数 (可选)">
+                      <a-input
+                        v-model="customRandom"
+                        placeholder="留空则使用系统随机数，如输入需确保密码学安全"
+                        allow-clear
+                      />
+                      <div class="form-hint">
+                        自定义随机数将直接用于生成密钥，请确保其安全性
+                      </div>
+                    </a-form-item>
                     <a-form-item>
                       <a-button type="primary" @click="generateKeyPair" :loading="generating">
                         <template #icon>
@@ -50,8 +60,8 @@
                         <a-descriptions :column="1" bordered size="small">
                           <a-descriptions-item label="私钥 (32字节HEX)">
                             <div class="key-display">
-                              <a-input-textarea
-                                :value="privateKey"
+                              <a-textarea
+                                :model-value="privateKey"
                                 :rows="3"
                                 readonly
                               />
@@ -67,14 +77,34 @@
                           </a-descriptions-item>
                           <a-descriptions-item label="公钥 (65字节HEX)">
                             <div class="key-display">
-                              <a-input-textarea
-                                :value="publicKey"
+                              <a-textarea
+                                :model-value="publicKey"
                                 :rows="2"
                                 readonly
                               />
                               <a-space style="margin-top: 8px">
                                 <a-button size="small" @click="copyToClipboard(publicKey, '公钥')">
                                   复制公钥
+                                </a-button>
+                                <a-button size="small" @click="compressPublicKey" :disabled="!!compressedPublicKey">
+                                  压缩公钥
+                                </a-button>
+                              </a-space>
+                            </div>
+                          </a-descriptions-item>
+                          <a-descriptions-item v-if="compressedPublicKey" label="压缩公钥 (33字节HEX)">
+                            <div class="key-display">
+                              <a-textarea
+                                :model-value="compressedPublicKey"
+                                :rows="2"
+                                readonly
+                              />
+                              <a-space style="margin-top: 8px">
+                                <a-button size="small" @click="copyToClipboard(compressedPublicKey, '压缩公钥')">
+                                  复制压缩公钥
+                                </a-button>
+                                <a-button size="small" @click="verifyPublicKeyMatch">
+                                  验证公钥匹配
                                 </a-button>
                               </a-space>
                             </div>
@@ -124,6 +154,41 @@
                 <a-empty v-else description="暂无保存的密钥对" />
               </a-card>
             </a-col>
+
+            <a-col :span="24">
+              <a-card :bordered="false" class="section-card">
+                <template #title>
+                  <div class="section-title">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span>工具函数</span>
+                  </div>
+                </template>
+                <a-form :model="{}" layout="vertical">
+                  <a-form-item label="根据私钥获取公钥">
+                    <a-input
+                      v-model="privateKeyForPublicKey"
+                      placeholder="请输入私钥 (HEX格式)"
+                      allow-clear
+                    />
+                    <a-space style="margin-top: 8px">
+                      <a-button @click="getPublicKeyFromPrivate">获取公钥</a-button>
+                      <a-button v-if="derivedPublicKey" size="small" @click="copyToClipboard(derivedPublicKey, '公钥')">
+                        复制公钥
+                      </a-button>
+                    </a-space>
+                    <a-textarea
+                      v-if="derivedPublicKey"
+                      :model-value="derivedPublicKey"
+                      :rows="2"
+                      readonly
+                      style="margin-top: 8px"
+                    />
+                  </a-form-item>
+                </a-form>
+              </a-card>
+            </a-col>
           </a-row>
         </a-tab-pane>
 
@@ -139,7 +204,7 @@
             </template>
             <a-form :model="{}" layout="vertical">
               <a-form-item label="公钥">
-                <a-input-textarea
+                <a-textarea
                   v-model="encryptPublicKey"
                   placeholder="请输入公钥（可从密钥管理页面复制）"
                   :rows="2"
@@ -152,7 +217,7 @@
                 </div>
               </a-form-item>
               <a-form-item label="加密内容">
-                <a-input-textarea
+                <a-textarea
                   v-model="encryptPlaintext"
                   placeholder="请输入需要加密的内容"
                   :rows="4"
@@ -161,8 +226,8 @@
               </a-form-item>
               <a-form-item label="加密模式">
                 <a-radio-group v-model="encryptMode">
-                  <a-radio :value="0">C1C3C2 (新标准)</a-radio>
-                  <a-radio :value="1">C1C2C3 (旧标准)</a-radio>
+                  <a-radio :value="1">C1C3C2 (新标准，推荐)</a-radio>
+                  <a-radio :value="0">C1C2C3 (旧标准)</a-radio>
                 </a-radio-group>
               </a-form-item>
               <a-form-item>
@@ -174,8 +239,8 @@
 
             <div v-if="encryptResult">
               <a-divider>加密结果</a-divider>
-              <a-input-textarea
-                :value="encryptResult"
+              <a-textarea
+                :model-value="encryptResult"
                 :rows="4"
                 readonly
               />
@@ -200,9 +265,9 @@
             </template>
             <a-form :model="{}" layout="vertical">
               <a-form-item label="私钥">
-                <a-input-textarea
+                <a-textarea
                   v-model="decryptPrivateKey"
-                  placeholder="请输入私钥"
+                  placeholder="请输入私钥 (HEX格式)"
                   :rows="2"
                   allow-clear
                 />
@@ -213,7 +278,7 @@
                 </div>
               </a-form-item>
               <a-form-item label="加密内容 (密文)">
-                <a-input-textarea
+                <a-textarea
                   v-model="decryptCiphertext"
                   placeholder="请输入需要解密的密文（HEX格式）"
                   :rows="4"
@@ -222,8 +287,8 @@
               </a-form-item>
               <a-form-item label="解密模式">
                 <a-radio-group v-model="decryptMode">
-                  <a-radio :value="0">C1C3C2 (新标准)</a-radio>
-                  <a-radio :value="1">C1C2C3 (旧标准)</a-radio>
+                  <a-radio :value="1">C1C3C2 (新标准)</a-radio>
+                  <a-radio :value="0">C1C2C3 (旧标准)</a-radio>
                 </a-radio-group>
               </a-form-item>
               <a-form-item>
@@ -235,8 +300,8 @@
 
             <div v-if="decryptResult">
               <a-divider>解密结果</a-divider>
-              <a-input-textarea
-                :value="decryptResult"
+              <a-textarea
+                :model-value="decryptResult"
                 :rows="3"
                 readonly
               />
@@ -247,6 +312,151 @@
               </a-space>
             </div>
           </a-card>
+        </a-tab-pane>
+
+        <a-tab-pane key="sign" title="签名验签">
+          <a-row :gutter="[16, 16]">
+            <a-col :xs="24" :md="12">
+              <a-card :bordered="false" class="section-card">
+                <template #title>
+                  <div class="section-title">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M11 4a2 2 0 114 0v1a1 1 0 001 1h3a1 1 0 011 1v3a1 1 0 01-1 1h-1a2 2 0 100 4h1a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 01-1-1v-1a2 2 0 10-4 0v1a1 1 0 01-1 1H7a1 1 0 01-1-1v-3a1 1 0 00-1-1H4a2 2 0 110-4h1a1 1 0 001-1V7a1 1 0 011-1h3a1 1 0 001-1V4z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span>SM2签名</span>
+                  </div>
+                </template>
+                <a-form :model="{}" layout="vertical">
+                  <a-form-item label="私钥">
+                    <a-textarea
+                      v-model="signPrivateKey"
+                      placeholder="请输入私钥 (HEX格式)"
+                      :rows="2"
+                      allow-clear
+                    />
+                    <div class="form-hint">
+                      <a-button type="text" size="small" @click="useCurrentPrivateKeyForSign">
+                        使用当前私钥
+                      </a-button>
+                    </div>
+                  </a-form-item>
+                  <a-form-item label="公钥 (可选，用于优化签名速度)">
+                    <a-textarea
+                      v-model="signPublicKey"
+                      placeholder="请输入公钥（可选，用于SM3杂凑优化）"
+                      :rows="2"
+                      allow-clear
+                    />
+                  </a-form-item>
+                  <a-form-item label="待签名内容">
+                    <a-textarea
+                      v-model="signContent"
+                      placeholder="请输入需要签名的内容"
+                      :rows="3"
+                      allow-clear
+                    />
+                  </a-form-item>
+                  <a-form-item label="签名选项">
+                    <a-radio-group v-model="signHash">
+                      <a-radio :value="true">SM3杂凑 (默认)</a-radio>
+                      <a-radio :value="false">纯签名 (不做杂凑)</a-radio>
+                    </a-radio-group>
+                  </a-form-item>
+                  <a-form-item label="DER编码">
+                    <a-switch v-model="signDer" />
+                    <span class="form-hint" style="margin-left: 8px">使用DER编解码格式</span>
+                  </a-form-item>
+                  <a-form-item>
+                    <a-button type="primary" @click="doSign" :loading="signing">
+                      签名
+                    </a-button>
+                  </a-form-item>
+                </a-form>
+
+                <div v-if="signResult">
+                  <a-divider>签名结果</a-divider>
+                  <a-textarea
+                    :model-value="signResult"
+                    :rows="3"
+                    readonly
+                  />
+                  <a-space style="margin-top: 12px">
+                    <a-button type="primary" size="small" @click="copyToClipboard(signResult, '签名结果')">
+                      复制签名
+                    </a-button>
+                  </a-space>
+                </div>
+              </a-card>
+            </a-col>
+
+            <a-col :xs="24" :md="12">
+              <a-card :bordered="false" class="section-card">
+                <template #title>
+                  <div class="section-title">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span>SM2验签</span>
+                  </div>
+                </template>
+                <a-form :model="{}" layout="vertical">
+                  <a-form-item label="公钥">
+                    <a-textarea
+                      v-model="verifyPublicKey"
+                      placeholder="请输入公钥 (HEX格式)"
+                      :rows="2"
+                      allow-clear
+                    />
+                    <div class="form-hint">
+                      <a-button type="text" size="small" @click="useCurrentPublicKeyForVerify">
+                        使用当前公钥
+                      </a-button>
+                    </div>
+                  </a-form-item>
+                  <a-form-item label="原始内容">
+                    <a-textarea
+                      v-model="verifyContent"
+                      placeholder="请输入原始内容"
+                      :rows="2"
+                      allow-clear
+                    />
+                  </a-form-item>
+                  <a-form-item label="签名值">
+                    <a-textarea
+                      v-model="verifySign"
+                      placeholder="请输入签名值"
+                      :rows="2"
+                      allow-clear
+                    />
+                  </a-form-item>
+                  <a-form-item label="验签选项">
+                    <a-radio-group v-model="verifyHash">
+                      <a-radio :value="true">SM3杂凑 (默认)</a-radio>
+                      <a-radio :value="false">纯验签 (不做杂凑)</a-radio>
+                    </a-radio-group>
+                  </a-form-item>
+                  <a-form-item label="DER编码">
+                    <a-switch v-model="verifyDer" />
+                    <span class="form-hint" style="margin-left: 8px">使用DER编解码格式</span>
+                  </a-form-item>
+                  <a-form-item>
+                    <a-button type="primary" @click="doVerify" :loading="verifying">
+                      验签
+                    </a-button>
+                  </a-form-item>
+                </a-form>
+
+                <div v-if="verifyResult !== null">
+                  <a-divider>验签结果</a-divider>
+                  <a-alert
+                    :type="verifyResult ? 'success' : 'error'"
+                    :message="verifyResult ? '验签成功：签名有效' : '验签失败：签名无效'"
+                    show-icon
+                  />
+                </div>
+              </a-card>
+            </a-col>
+          </a-row>
         </a-tab-pane>
 
         <a-tab-pane key="intro" title="算法介绍">
@@ -273,13 +483,29 @@
                 <ul class="intro-list">
                   <li>私钥：256位（32字节HEX，64个字符）</li>
                   <li>公钥：未压缩65字节（04开头，130个HEX字符）</li>
+                  <li>公钥：压缩33字节（02或03开头，66个HEX字符）</li>
                 </ul>
               </a-descriptions-item>
               <a-descriptions-item label="主要功能">
                 <ul class="intro-list">
                   <li><strong>加密解密</strong>：使用公钥加密，私钥解密</li>
-                  <li><strong>数字签名</strong>：使用私钥签名，公钥验签（注：当前gm-crypto库未提供此API）</li>
+                  <li><strong>数字签名</strong>：使用私钥签名，公钥验签</li>
                   <li><strong>密钥交换</strong>：双方协商生成共享密钥</li>
+                  <li><strong>公钥压缩</strong>：将65字节公钥压缩为33字节</li>
+                </ul>
+              </a-descriptions-item>
+              <a-descriptions-item label="加密模式说明">
+                <ul class="intro-list">
+                  <li><strong>C1C3C2 (新标准，cipherMode=1)</strong>：密文结构为：椭圆曲线点C1 + 哈希值C3 + 密文C2</li>
+                  <li><strong>C1C2C3 (旧标准，cipherMode=0)</strong>：密文结构为：椭圆曲线点C1 + 密文C2 + 哈希值C3</li>
+                </ul>
+              </a-descriptions-item>
+              <a-descriptions-item label="签名验签说明">
+                <ul class="intro-list">
+                  <li><strong>SM3杂凑 (默认)</strong>：对消息进行SM3哈希后再签名</li>
+                  <li><strong>纯签名</strong>：直接对消息进行签名，不做哈希</li>
+                  <li><strong>DER编码</strong>：使用ASN.1 DER格式编码签名结果</li>
+                  <li><strong>用户ID</strong>：默认值为 "1234567812345678"</li>
                 </ul>
               </a-descriptions-item>
               <a-descriptions-item label="应用场景">
@@ -289,12 +515,6 @@
                   <li>数据加密传输</li>
                   <li>金融支付安全</li>
                   <li>物联网设备认证</li>
-                </ul>
-              </a-descriptions-item>
-              <a-descriptions-item label="加密模式说明">
-                <ul class="intro-list">
-                  <li><strong>C1C3C2 (新标准)</strong>：密文结构为：椭圆曲线点C1 + 哈希值C3 + 密文C2</li>
-                  <li><strong>C1C2C3 (旧标准)</strong>：密文结构为：椭圆曲线点C1 + 密文C2 + 哈希值C3</li>
                 </ul>
               </a-descriptions-item>
               <a-descriptions-item label="优势特点">
@@ -316,26 +536,49 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { Message } from '@arco-design/web-vue'
-import { SM2 } from 'gm-crypto'
+import smCrypto from 'sm-crypto'
+
+const sm2 = smCrypto.sm2
 
 const activeTab = ref('keypair')
 
 const privateKey = ref('')
 const publicKey = ref('')
+const compressedPublicKey = ref('')
+const customRandom = ref('')
 const savedKeyPairs = ref<{ privateKey: string; publicKey: string; createdAt: string }[]>([])
 const generating = ref(false)
 
+const privateKeyForPublicKey = ref('')
+const derivedPublicKey = ref('')
+
 const encryptPublicKey = ref('')
 const encryptPlaintext = ref('')
-const encryptMode = ref<number>(0)
+const encryptMode = ref(1)
 const encrypting = ref(false)
 const encryptResult = ref('')
 
 const decryptPrivateKey = ref('')
 const decryptCiphertext = ref('')
-const decryptMode = ref<number>(0)
+const decryptMode = ref(1)
 const decrypting = ref(false)
 const decryptResult = ref('')
+
+const signPrivateKey = ref('')
+const signPublicKey = ref('')
+const signContent = ref('')
+const signHash = ref(true)
+const signDer = ref(false)
+const signing = ref(false)
+const signResult = ref('')
+
+const verifyPublicKey = ref('')
+const verifyContent = ref('')
+const verifySign = ref('')
+const verifyHash = ref(true)
+const verifyDer = ref(false)
+const verifying = ref(false)
+const verifyResult = ref<boolean | null>(null)
 
 const STORAGE_KEY = 'toolbox_sm2_keypairs'
 
@@ -349,14 +592,63 @@ function loadSavedKeyPairs() {
 function generateKeyPair() {
   generating.value = true
   try {
-    const keyPair = SM2.generateKeyPair()
+    let keyPair
+    if (customRandom.value && customRandom.value.trim()) {
+      keyPair = sm2.generateKeyPairHex(customRandom.value.trim())
+    } else {
+      keyPair = sm2.generateKeyPairHex()
+    }
     privateKey.value = keyPair.privateKey
     publicKey.value = keyPair.publicKey
+    compressedPublicKey.value = ''
     Message.success('密钥对生成成功')
   } catch (error) {
     Message.error('密钥对生成失败: ' + (error as Error).message)
   } finally {
     generating.value = false
+  }
+}
+
+function compressPublicKey() {
+  if (!publicKey.value) {
+    Message.warning('请先生成或加载公钥')
+    return
+  }
+  try {
+    compressedPublicKey.value = sm2.compressPublicKeyHex(publicKey.value)
+    Message.success('公钥压缩成功，长度: ' + compressedPublicKey.value.length + ' 个字符')
+  } catch (error) {
+    Message.error('公钥压缩失败: ' + (error as Error).message)
+  }
+}
+
+function verifyPublicKeyMatch() {
+  if (!publicKey.value || !compressedPublicKey.value) {
+    Message.warning('需要同时有原始公钥和压缩公钥')
+    return
+  }
+  try {
+    const match = sm2.comparePublicKeyHex(publicKey.value, compressedPublicKey.value)
+    if (match) {
+      Message.success('验证通过：原始公钥与压缩公钥匹配')
+    } else {
+      Message.error('验证失败：原始公钥与压缩公钥不匹配')
+    }
+  } catch (error) {
+    Message.error('验证失败: ' + (error as Error).message)
+  }
+}
+
+function getPublicKeyFromPrivate() {
+  if (!privateKeyForPublicKey.value) {
+    Message.warning('请输入私钥')
+    return
+  }
+  try {
+    derivedPublicKey.value = sm2.getPublicKeyFromPrivateKey(privateKeyForPublicKey.value)
+    Message.success('公钥获取成功')
+  } catch (error) {
+    Message.error('获取公钥失败: ' + (error as Error).message)
   }
 }
 
@@ -378,6 +670,8 @@ function saveKeyPair() {
 function loadKeyPair(item: { privateKey: string; publicKey: string; createdAt: string }) {
   privateKey.value = item.privateKey
   publicKey.value = item.publicKey
+  compressedPublicKey.value = ''
+  derivedPublicKey.value = ''
   Message.success('密钥对已加载')
 }
 
@@ -413,6 +707,27 @@ function useCurrentPrivateKey() {
   }
 }
 
+function useCurrentPrivateKeyForSign() {
+  if (privateKey.value) {
+    signPrivateKey.value = privateKey.value
+    if (publicKey.value) {
+      signPublicKey.value = publicKey.value
+    }
+    Message.success('已使用当前私钥')
+  } else {
+    Message.warning('当前没有可用的私钥')
+  }
+}
+
+function useCurrentPublicKeyForVerify() {
+  if (publicKey.value) {
+    verifyPublicKey.value = publicKey.value
+    Message.success('已使用当前公钥')
+  } else {
+    Message.warning('当前没有可用的公钥')
+  }
+}
+
 function doEncrypt() {
   if (!encryptPublicKey.value) {
     Message.warning('请输入公钥')
@@ -424,11 +739,7 @@ function doEncrypt() {
   }
   encrypting.value = true
   try {
-    encryptResult.value = SM2.encrypt(encryptPlaintext.value, encryptPublicKey.value, {
-      inputEncoding: 'utf8',
-      outputEncoding: 'hex',
-      mode: encryptMode.value
-    } as any)
+    encryptResult.value = sm2.doEncrypt(encryptPlaintext.value, encryptPublicKey.value, encryptMode.value)
     Message.success('加密成功')
   } catch (error) {
     Message.error('加密失败: ' + (error as Error).message)
@@ -448,16 +759,66 @@ function doDecrypt() {
   }
   decrypting.value = true
   try {
-    decryptResult.value = SM2.decrypt(decryptCiphertext.value, decryptPrivateKey.value, {
-      inputEncoding: 'hex',
-      outputEncoding: 'utf8',
-      mode: decryptMode.value
-    } as any)
+    decryptResult.value = sm2.doDecrypt(decryptCiphertext.value, decryptPrivateKey.value, decryptMode.value)
     Message.success('解密成功')
   } catch (error) {
     Message.error('解密失败: ' + (error as Error).message)
   } finally {
     decrypting.value = false
+  }
+}
+
+function doSign() {
+  if (!signPrivateKey.value) {
+    Message.warning('请输入私钥')
+    return
+  }
+  if (!signContent.value) {
+    Message.warning('请输入待签名内容')
+    return
+  }
+  signing.value = true
+  try {
+    const options: any = {
+      hash: signHash.value,
+      der: signDer.value
+    }
+    if (signPublicKey.value) {
+      options.publicKey = signPublicKey.value
+    }
+    signResult.value = sm2.doSignature(signContent.value, signPrivateKey.value, options)
+    Message.success('签名成功')
+  } catch (error) {
+    Message.error('签名失败: ' + (error as Error).message)
+  } finally {
+    signing.value = false
+  }
+}
+
+function doVerify() {
+  if (!verifyPublicKey.value) {
+    Message.warning('请输入公钥')
+    return
+  }
+  if (!verifyContent.value) {
+    Message.warning('请输入原始内容')
+    return
+  }
+  if (!verifySign.value) {
+    Message.warning('请输入签名值')
+    return
+  }
+  verifying.value = true
+  try {
+    verifyResult.value = sm2.doVerifySignature(verifyContent.value, verifySign.value, verifyPublicKey.value, {
+      hash: verifyHash.value,
+      der: verifyDer.value
+    })
+  } catch (error) {
+    Message.error('验签失败: ' + (error as Error).message)
+    verifyResult.value = false
+  } finally {
+    verifying.value = false
   }
 }
 
@@ -536,6 +897,8 @@ onMounted(() => {
 }
 
 .form-hint {
+  font-size: 12px;
+  color: #64748b;
   margin-top: 4px;
 }
 
