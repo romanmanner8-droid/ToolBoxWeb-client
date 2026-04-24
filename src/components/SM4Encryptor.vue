@@ -43,7 +43,7 @@
                   <a-form-item label="密钥 (16字节)">
                     <a-input
                       v-model="encryptKey"
-                      placeholder="请输入密钥（32个十六进制字符）"
+                      placeholder="请输入密钥（32个十六进制字符，如：0123456789abcdeffedcba9876543210）"
                       allow-clear
                     />
                     <div class="form-hint">
@@ -64,30 +64,31 @@
                 <a-col :xs="24" :md="8">
                   <a-form-item label="加密模式">
                     <a-select v-model="encryptMode">
-                      <a-option :value="1">ECB (电子密码本)</a-option>
-                      <a-option :value="2">CBC (密码分组链接)</a-option>
+                      <a-option value="ecb">ECB (电子密码本)</a-option>
+                      <a-option value="cbc">CBC (密码分组链接)</a-option>
                     </a-select>
                   </a-form-item>
                 </a-col>
                 <a-col :xs="24" :md="8">
-                  <a-form-item label="输入编码">
-                    <a-radio-group v-model="encryptInputEncoding">
-                      <a-radio value="utf8">UTF-8 字符串</a-radio>
-                      <a-radio value="hex">十六进制 (HEX)</a-radio>
-                    </a-radio-group>
+                  <a-form-item label="填充模式">
+                    <a-select v-model="encryptPadding">
+                      <a-option value="pkcs7">PKCS#7 Padding</a-option>
+                      <a-option value="pkcs5">PKCS#5 Padding</a-option>
+                      <a-option value="none">No Padding</a-option>
+                    </a-select>
                   </a-form-item>
                 </a-col>
                 <a-col :xs="24" :md="8">
                   <a-form-item label="输出格式">
-                    <a-radio-group v-model="encryptOutputEncoding">
+                    <a-radio-group v-model="encryptOutput">
                       <a-radio value="hex">十六进制 (HEX)</a-radio>
-                      <a-radio value="base64">Base64</a-radio>
+                      <a-radio value="array">字节数组</a-radio>
                     </a-radio-group>
                   </a-form-item>
                 </a-col>
               </a-row>
 
-              <a-row v-if="encryptMode === 2" :gutter="[16, 0]">
+              <a-row v-if="encryptMode === 'cbc'" :gutter="[16, 0]">
                 <a-col :xs="24" :md="12">
                   <a-form-item label="初始化向量 (IV) - CBC模式必填">
                     <a-input
@@ -124,7 +125,7 @@
             <div v-if="encryptResult">
               <a-divider>加密结果</a-divider>
               <a-textarea
-                :value="encryptResult"
+                :model-value="encryptResult"
                 :rows="4"
                 readonly
               />
@@ -156,7 +157,7 @@
                   <a-form-item label="加密内容 (密文)">
                     <a-textarea
                       v-model="decryptCiphertext"
-                      placeholder="请输入需要解密的密文"
+                      placeholder="请输入需要解密的密文（十六进制字符串）"
                       :rows="4"
                       allow-clear
                     />
@@ -179,30 +180,31 @@
                 <a-col :xs="24" :md="8">
                   <a-form-item label="解密模式">
                     <a-select v-model="decryptMode">
-                      <a-option :value="1">ECB (电子密码本)</a-option>
-                      <a-option :value="2">CBC (密码分组链接)</a-option>
+                      <a-option value="ecb">ECB (电子密码本)</a-option>
+                      <a-option value="cbc">CBC (密码分组链接)</a-option>
                     </a-select>
                   </a-form-item>
                 </a-col>
                 <a-col :xs="24" :md="8">
-                  <a-form-item label="输入编码">
-                    <a-radio-group v-model="decryptInputEncoding">
-                      <a-radio value="hex">十六进制 (HEX)</a-radio>
-                      <a-radio value="base64">Base64</a-radio>
-                    </a-radio-group>
+                  <a-form-item label="填充模式">
+                    <a-select v-model="decryptPadding">
+                      <a-option value="pkcs7">PKCS#7 Padding</a-option>
+                      <a-option value="pkcs5">PKCS#5 Padding</a-option>
+                      <a-option value="none">No Padding</a-option>
+                    </a-select>
                   </a-form-item>
                 </a-col>
                 <a-col :xs="24" :md="8">
-                  <a-form-item label="输出格式">
-                    <a-radio-group v-model="decryptOutputEncoding">
-                      <a-radio value="utf8">UTF-8 字符串</a-radio>
+                  <a-form-item label="输入格式">
+                    <a-radio-group v-model="decryptInput">
                       <a-radio value="hex">十六进制 (HEX)</a-radio>
+                      <a-radio value="array">字节数组</a-radio>
                     </a-radio-group>
                   </a-form-item>
                 </a-col>
               </a-row>
 
-              <a-row v-if="decryptMode === 2" :gutter="[16, 0]">
+              <a-row v-if="decryptMode === 'cbc'" :gutter="[16, 0]">
                 <a-col :xs="24" :md="24">
                   <a-form-item label="初始化向量 (IV) - CBC模式必填">
                     <a-input
@@ -229,7 +231,7 @@
             <div v-if="decryptResult">
               <a-divider>解密结果</a-divider>
               <a-textarea
-                :value="decryptResult"
+                :model-value="decryptResult"
                 :rows="4"
                 readonly
               />
@@ -276,6 +278,13 @@
                   <li><strong>CBC</strong> (Cipher Block Chaining)：密码分组链接模式，每个分组与前一分组相关（需要IV）</li>
                 </ul>
               </a-descriptions-item>
+              <a-descriptions-item label="填充模式说明">
+                <ul class="intro-list">
+                  <li><strong>PKCS#7</strong>：标准填充，填充值为填充字节数（最常用）</li>
+                  <li><strong>PKCS#5</strong>：与PKCS#7类似，通常用于8字节块大小</li>
+                  <li><strong>No Padding</strong>：不填充，数据长度必须为16字节的整数倍</li>
+                </ul>
+              </a-descriptions-item>
               <a-descriptions-item label="初始化向量 (IV) 说明">
                 <ul class="intro-list">
                   <li>IV用于CBC模式</li>
@@ -315,24 +324,26 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { Message } from '@arco-design/web-vue'
-import { SM4 } from 'gm-crypto'
+import smCrypto from 'sm-crypto'
+
+const sm4 = smCrypto.sm4
 
 const activeTab = ref('encrypt')
 
 const encryptPlaintext = ref('')
 const encryptKey = ref('')
-const encryptMode = ref<number>(1)
-const encryptInputEncoding = ref<'utf8' | 'hex'>('utf8')
-const encryptOutputEncoding = ref<'hex' | 'base64'>('hex')
+const encryptMode = ref<'ecb' | 'cbc'>('ecb')
+const encryptPadding = ref<'pkcs7' | 'pkcs5' | 'none'>('pkcs7')
+const encryptOutput = ref<'hex' | 'array'>('hex')
 const encryptIv = ref('')
 const encrypting = ref(false)
 const encryptResult = ref('')
 
 const decryptCiphertext = ref('')
 const decryptKey = ref('')
-const decryptMode = ref<number>(1)
-const decryptInputEncoding = ref<'hex' | 'base64'>('hex')
-const decryptOutputEncoding = ref<'utf8' | 'hex'>('utf8')
+const decryptMode = ref<'ecb' | 'cbc'>('ecb')
+const decryptPadding = ref<'pkcs7' | 'pkcs5' | 'none'>('pkcs7')
+const decryptInput = ref<'hex' | 'array'>('hex')
 const decryptIv = ref('')
 const decrypting = ref(false)
 const decryptResult = ref('')
@@ -374,11 +385,11 @@ function doEncrypt() {
     Message.warning('密钥必须为32个十六进制字符（16字节）')
     return
   }
-  if (encryptMode.value === 2 && !encryptIv.value) {
+  if (encryptMode.value === 'cbc' && !encryptIv.value) {
     Message.warning('CBC模式下请输入IV')
     return
   }
-  if (encryptMode.value === 2 && encryptIv.value.length !== 32) {
+  if (encryptMode.value === 'cbc' && encryptIv.value.length !== 32) {
     Message.warning('IV必须为32个十六进制字符（16字节）')
     return
   }
@@ -387,13 +398,24 @@ function doEncrypt() {
   try {
     const options: any = {
       mode: encryptMode.value,
-      inputEncoding: encryptInputEncoding.value,
-      outputEncoding: encryptOutputEncoding.value
+      padding: encryptPadding.value
     }
-    if (encryptMode.value === 2 && encryptIv.value) {
+
+    if (encryptMode.value === 'cbc' && encryptIv.value) {
       options.iv = encryptIv.value
     }
-    encryptResult.value = SM4.encrypt(encryptPlaintext.value, encryptKey.value, options)
+
+    if (encryptOutput.value === 'array') {
+      options.output = 'array'
+    }
+
+    const result = sm4.encrypt(encryptPlaintext.value, encryptKey.value, options)
+    
+    if (Array.isArray(result)) {
+      encryptResult.value = JSON.stringify(result)
+    } else {
+      encryptResult.value = result
+    }
     Message.success('加密成功')
   } catch (error) {
     Message.error('加密失败: ' + (error as Error).message)
@@ -415,11 +437,11 @@ function doDecrypt() {
     Message.warning('密钥必须为32个十六进制字符（16字节）')
     return
   }
-  if (decryptMode.value === 2 && !decryptIv.value) {
+  if (decryptMode.value === 'cbc' && !decryptIv.value) {
     Message.warning('CBC模式下请输入IV')
     return
   }
-  if (decryptMode.value === 2 && decryptIv.value.length !== 32) {
+  if (decryptMode.value === 'cbc' && decryptIv.value.length !== 32) {
     Message.warning('IV必须为32个十六进制字符（16字节）')
     return
   }
@@ -428,13 +450,30 @@ function doDecrypt() {
   try {
     const options: any = {
       mode: decryptMode.value,
-      inputEncoding: decryptInputEncoding.value,
-      outputEncoding: decryptOutputEncoding.value
+      padding: decryptPadding.value
     }
-    if (decryptMode.value === 2 && decryptIv.value) {
+
+    if (decryptMode.value === 'cbc' && decryptIv.value) {
       options.iv = decryptIv.value
     }
-    decryptResult.value = SM4.decrypt(decryptCiphertext.value, decryptKey.value, options)
+
+    let ciphertext: string | number[] = decryptCiphertext.value
+    if (decryptInput.value === 'array') {
+      try {
+        ciphertext = JSON.parse(decryptCiphertext.value)
+      } catch {
+        Message.error('字节数组格式无效')
+        return
+      }
+    }
+
+    const result = sm4.decrypt(ciphertext, decryptKey.value, options)
+    
+    if (Array.isArray(result)) {
+      decryptResult.value = JSON.stringify(result)
+    } else {
+      decryptResult.value = result
+    }
     Message.success('解密成功')
   } catch (error) {
     Message.error('解密失败: ' + (error as Error).message)
@@ -446,10 +485,11 @@ function doDecrypt() {
 function switchToDecrypt() {
   activeTab.value = 'decrypt'
   decryptCiphertext.value = encryptResult.value
-  decryptInputEncoding.value = encryptOutputEncoding.value
+  decryptInput.value = encryptOutput.value === 'array' ? 'array' : 'hex'
   decryptKey.value = encryptKey.value
   decryptMode.value = encryptMode.value
-  if (encryptMode.value === 2) {
+  decryptPadding.value = encryptPadding.value
+  if (encryptMode.value === 'cbc') {
     decryptIv.value = encryptIv.value
   }
   Message.info('已切换到解密模式，加密结果和参数已带入')
