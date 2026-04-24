@@ -1,5 +1,5 @@
 <template>
-  <a-layout-sider class="sider" width="280">
+  <a-layout-sider class="sider" :width="280">
     <div class="sidebar-content">
       <div class="category-list">
         <div 

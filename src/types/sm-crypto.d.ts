@@ -40,7 +40,7 @@ declare module 'sm-crypto' {
     getPublicKeyFromPrivateKey: (privateKey: string) => string
     getPoint: () => any
     doEncrypt: (msg: string | number[], publicKey: string, cipherMode?: number) => string
-    doDecrypt: (cipherText: string | number[], privateKey: string, cipherMode?: number) => string
+    doDecrypt: (cipherText: string | number[], privateKey: string, cipherMode?: number, options?: { output?: 'string' | 'array' }) => string | number[]
     doSignature: (msg: string, privateKey: string, options?: SM2SignatureOptions) => string
     doVerifySignature: (msg: string, signValue: string, publicKey: string, options?: SM2VerifyOptions) => boolean
   }
@@ -54,10 +54,9 @@ declare module 'sm-crypto' {
     (msg: string, options?: { key?: string }): string
   }
 
-  const sm2: SM2Module
-  const sm4: SM4Module
-  const sm3: SM3Module
+  export const sm2: SM2Module
+  export const sm4: SM4Module
+  export const sm3: SM3Module
 
-  export { sm2, sm3, sm4 }
   export default { sm2, sm3, sm4 }
 }
