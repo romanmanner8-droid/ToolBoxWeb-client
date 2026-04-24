@@ -85,6 +85,14 @@
                 <path d="M8 2V4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
                 <path d="M16 2V4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
               </svg>
+              <svg v-else-if="func.key === 'sm2Encryptor'" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <svg v-else-if="func.key === 'sm4Encryptor'" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M7 11V7a5 5 0 0110 0v4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
             </div>
             <div class="function-info">
               <div class="function-name">{{ func.name }}</div>
@@ -179,6 +187,18 @@ const functions: FunctionItem[] = [
     key: 'ovulationCalculator',
     name: '女性安全期计算',
     description: '科学计算，健康管理',
+    category: 'daily'
+  },
+  {
+    key: 'sm2Encryptor',
+    name: '国密SM2加密解密',
+    description: '非对称加密，签名验签',
+    category: 'daily'
+  },
+  {
+    key: 'sm4Encryptor',
+    name: '国密SM4加密解密',
+    description: '对称加密，多模式支持',
     category: 'daily'
   }
 ]
